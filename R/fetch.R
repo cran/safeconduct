@@ -1,0 +1,410 @@
+# The public flow.
+#
+# A plain request first; only a refusal that a browser gets past -- a browser
+# check or a block page, see `R/probe.R` -- brings a browser into it, so a
+# server that stops refusing is simply fetched. The browser is opened on the
+# host's root and the host's answer to it watched (`sc_wait_pass()`). Once
+# the host has answered, one ranged probe asks whether curl, carrying the
+# browser's user agent and cookies, is served the resource. After a check it
+# often is: the clearance is tied to the address and the user-agent string,
+# and the handoff works -- until the vendor escalates, after which the same
+# handoff is answered with the check again. After a block it is not: the
+# rule is about the client, not a cookie. So when the handoff fails the
+# browser downloads the file itself: it is the one client whose clearance is
+# never in doubt. The handoff is kept because it is the lighter path when it
+# works -- no window for the length of a transfer -- and because its
+# clearance is reused for the next file from the same host without opening
+# a browser at all.
+
+# One clearance per host, kept for the session. Cloudflare's cookie lasts
+# about half an hour; rather than track that, a cached clearance is probed
+# and dropped when the probe says it has lapsed.
+sc_clearance_cache <- new.env(parent = emptyenv())
+
+#' Download a file, through a browser if the server insists on one
+#'
+#' Fetches `url` to `destfile`. A plain request is made first, and if the
+#' file comes no browser is involved. If the server answers with a browser
+#' check ([is_challenge()]) or a block page ([is_block()]), a Chrome with a
+#' throwaway profile is opened on the host, any check runs, and the file is
+#' downloaded: through curl carrying the browser's clearance where the server
+#' accepts that, and in the browser itself where it does not. A clearance
+#' curl can use is kept for the rest of the R session, so later files from
+#' the host need no browser.
+#'
+#' Nothing is simulated. A check that shows a "Verify you are human" box
+#' waits in a window, for up to two minutes, for a person to click it. The
+#' window is brought to the front when a check shows in it, and wants to be
+#' left there until it is through: a check run with the window behind
+#' something else is reissued on every click. A
+#' file downloaded in the browser lands under [tempdir()] and is moved to
+#' `destfile` when complete.
+#'
+#' @section Requirements:
+#' Chrome or Chromium, found by [chromote::find_chrome()]; the
+#' `CHROMOTE_CHROME` environment variable points at one somewhere unusual,
+#' and [browser_available()] says whether one can be opened here.
+#' `options(safeconduct.browser = FALSE)` never opens a browser; the window's
+#' size and the other options are described in [safeconduct-package].
+#'
+#' @section Tips:
+#' At the console, once a host has been found to need a window or the browser
+#' for the transfer, a tip says how to skip the finding out next time:
+#' `headed = TRUE`, or a [browser_session()]. Tips come once per host and R
+#' session, not when `quiet`, and not for calls made from another package.
+#' They are messages of class `safeconduct_hint`.
+#'
+#' @param url The file's URL.
+#' @param destfile Where to write it. A failed transfer leaves nothing there.
+#' @param quiet Suppress progress messages.
+#' @param headed How to run the browser when one is needed. `"auto"`, the
+#'   default, runs headless and opens a window only when the headless run
+#'   ends on a check or a block and there is a display to show it on; `TRUE`
+#'   opens a window at once; `FALSE` never does. A second check, at the
+#'   file's URL, takes headless Chrome about two minutes to pass unclicked,
+#'   where a window is through as soon as its box is clicked: `"auto"` waits
+#'   those minutes before opening a window, `TRUE` skips the wait.
+#' @param useragent The browser's user-agent string. `TRUE`, the default,
+#'   drops the word `Headless` from Chrome's own string, which some hosts
+#'   refuse on that word alone, and changes nothing else; `NULL` leaves
+#'   Chrome's own; a string is used as given.
+#' @param timeout Seconds a transfer in the browser may take.
+#' @param session A [browser_session()]. The file is then downloaded in that
+#'   browser without probing, with the session's `headed` and `useragent`,
+#'   and the browser stays open; one that has gone away is reopened first.
+#' @return `destfile`, invisibly. Errors are classed under
+#'   `safeconduct_error`: `safeconduct_unavailable` when no browser can be
+#'   opened here, `safeconduct_not_passed` when the check was not passed in
+#'   time or the server blocks the browser too, with a `reason` field, and
+#'   `safeconduct_download_error` when the transfer failed.
+#' @examples
+#' \dontrun{
+#' url <- paste0("https://www12.statcan.gc.ca/census-recensement/2021/",
+#'               "geo/sip-pis/rnf-frr/files-fichiers/lrnf000r21a_e.zip")
+#' fetch(url, "lrnf000r21a_e.zip")
+#' }
+#' @export
+fetch <- function(url, destfile, quiet = FALSE, timeout = 3600, session = NULL,
+                  headed = "auto", useragent = TRUE) {
+  if (!is.null(session)) {
+    s <- sc_session_check(session)
+    return(sc_session_do(s, quiet = quiet, function(chrome) {
+      fallback <- !chrome$headed && identical(s$mode, "auto")
+      tryCatch(
+        sc_browser_download(chrome$session, url, destfile, quiet = quiet,
+                            timeout = timeout, headed = chrome$headed,
+                            fallback = fallback),
+        safeconduct_not_passed = function(e) {
+          if (!fallback || !identical(e$reason, "timeout")) stop(e)
+          s$headed <- TRUE
+          sc_session_reopen(s, quiet, why = paste0(
+            "Headless Chrome did not get through the check at the file's URL ",
+            "on '", s$host, "'; opening a window for the session."))
+          sc_browser_download(s$chrome$session, url, destfile, quiet = quiet,
+                              timeout = timeout, headed = TRUE)
+        })
+    }))
+  }
+  hints <- sc_hints_on(quiet)
+  p <- sc_probe(url)
+  if (!sc_needs_browser(p)) return(sc_curl_download(url, destfile, quiet = quiet))
+
+  host <- sc_url_host(url)
+  cached <- sc_clearance_cache[[host]]
+  if (!is.null(cached)) {
+    if (!sc_needs_browser(sc_probe(url, cached))) {
+      return(sc_curl_download(url, destfile, quiet = quiet, clearance = cached))
+    }
+    rm(list = host, envir = sc_clearance_cache)
+  }
+
+  sc_with_browser(url, quiet = quiet, what = p, headed = headed,
+                  useragent = useragent, hints = hints, function(chrome) {
+    if (!sc_needs_browser(sc_probe(url, chrome$clearance))) {
+      sc_message(quiet, "  Passed; downloading with curl under the browser's clearance.")
+      assign(host, chrome$clearance, envir = sc_clearance_cache)
+      chrome$close()
+      return(sc_curl_download(url, destfile, quiet = quiet,
+                              clearance = chrome$clearance))
+    }
+    sc_message(quiet, "  Passed, but the clearance does not transfer to curl; ",
+               "downloading under escort, in the browser",
+               if (chrome$headed) " window, which stays open until it is done."
+               else ".")
+    used <- sc_escorted_download(chrome, url, destfile, quiet, timeout, hints)
+    sc_hint_session(hints, url, "fetch", used)
+    invisible(destfile)
+  })
+}
+
+# Download in the browser the host let through. In auto mode, should
+# headless Chrome not get through a check the host runs at the file's URL
+# within its wait, a window is opened and the download made there: the box
+# such a check shows can be clicked by the person at the window, which
+# headless Chrome has no one to do. Returns the browser the download was
+# made in, for the tips; a window opened here is closed before returning.
+sc_escorted_download <- function(chrome, url, destfile, quiet = FALSE,
+                                 timeout = 3600, hints = FALSE) {
+  fallback <- !chrome$headed && identical(chrome$mode, "auto")
+  tryCatch({
+    sc_browser_download(chrome$session, url, destfile, quiet = quiet,
+                        timeout = timeout, headed = chrome$headed,
+                        fallback = fallback, hints = hints)
+    chrome
+  }, safeconduct_not_passed = function(e) {
+    if (!fallback || !identical(e$reason, "timeout")) stop(e)
+    host <- sc_url_host(url)
+    sc_message(quiet, "  Headless Chrome did not get through the check at the ",
+               "file's URL; opening a window.", sc_window_note())
+    chrome$close()
+    window <- sc_open_attempt(url, TRUE, NULL, chrome$useragent)
+    if (inherits(window, "error")) stop(window)
+    on.exit(window$close(), add = TRUE)
+    window$fell_back <- TRUE
+    window$mode <- chrome$mode
+    window$useragent <- chrome$useragent
+    sc_hint(hints, paste0("headed:", host),
+      "a window is what gets through at '", host, "'; ",
+      "headed = TRUE goes straight to one next time.")
+    sc_browser_download(window$session, url, destfile, quiet = quiet,
+                        timeout = timeout, headed = TRUE)
+    window
+  })
+}
+
+#' Read a page or a feed into memory, through a browser if the server insists
+#'
+#' [fetch()] for a page or a feed: the response is returned rather than
+#' written to disk, shaped like [curl::curl_fetch_memory()]'s, by the same
+#' route; where only the browser is served, the page the browser holds on
+#' the host reads it. For a feed read every few minutes, pass a
+#' [browser_session()] instead of opening a browser per call; a check the
+#' host asks for again meanwhile is passed and the read repeated.
+#'
+#' @inheritParams fetch
+#' @param session A [browser_session()] on the host. The page is then read in
+#'   that browser without probing.
+#' @param timeout Seconds a read in the browser may take.
+#' @return A list: `url` (after redirects), `status_code`, `type` (the
+#'   `content-type`, lower case), `headers` (a named list) and `content`
+#'   (raw). An HTTP error status is returned, not raised. Parse it with
+#'   [page_text()], [page_json()] or [page_html()]. Errors as [fetch()]'s.
+#' @examples
+#' \dontrun{
+#' r <- read_page("https://results.vancouver.ca/data/arearesults.json")
+#' page_json(r)
+#' }
+#' @export
+read_page <- function(url, session = NULL, quiet = FALSE, timeout = 120,
+                      headed = "auto", useragent = TRUE) {
+  if (!is.null(session)) return(sc_session_read(session, url, quiet, timeout))
+  hints <- sc_hints_on(quiet)
+  p <- sc_probe(url)
+  if (!sc_needs_browser(p)) return(sc_curl_fetch(url))
+
+  host <- sc_url_host(url)
+  cached <- sc_clearance_cache[[host]]
+  if (!is.null(cached)) {
+    if (!sc_needs_browser(sc_probe(url, cached))) return(sc_curl_fetch(url, cached))
+    rm(list = host, envir = sc_clearance_cache)
+  }
+
+  sc_with_browser(url, quiet = quiet, what = p, headed = headed,
+                  useragent = useragent, hints = hints, function(chrome) {
+    if (!sc_needs_browser(sc_probe(url, chrome$clearance))) {
+      sc_message(quiet, "  Passed; reading with curl under the browser's clearance.")
+      assign(host, chrome$clearance, envir = sc_clearance_cache)
+      chrome$close()
+      return(sc_curl_fetch(url, chrome$clearance))
+    }
+    sc_message(quiet, "  Passed, but the clearance does not transfer to curl; ",
+               "reading under escort, in the browser.")
+    out <- sc_browser_read(chrome$session, url, timeout = timeout)
+    sc_hint_session(hints, url, "read_page", chrome)
+    out
+  })
+}
+
+#' Get a clearance for a host from a browser
+#'
+#' Opens a Chrome on the host, lets any check run, and returns the browser's
+#' user-agent string and cookies, which [clearance_handle()] puts on a curl
+#' request. Whether the server then serves curl is the server's call: after
+#' a block page it usually does not, since the rule is about the client, and
+#' [fetch()] then downloads in the browser instead. Clearances are cached per
+#' host for the R session.
+#'
+#' @inheritParams fetch
+#' @param refresh Get a new clearance even when one is cached.
+#' @param wait Seconds to wait for the check to pass: by default two minutes
+#'   with a window, so that a person can click, and thirty seconds headless.
+#' @return A `safeconduct_clearance`: a list with `host`, `useragent`,
+#'   `cookie` (one `Cookie:` header value) and `time`. Errors as [fetch()]'s.
+#' @examples
+#' \dontrun{
+#' cl <- clearance("https://www12.statcan.gc.ca/")
+#' curl::curl_fetch_memory("https://www12.statcan.gc.ca/", clearance_handle(cl))
+#' }
+#' @export
+clearance <- function(url, refresh = FALSE, quiet = FALSE, wait = NULL,
+                      headed = "auto", useragent = TRUE) {
+  host <- sc_url_host(url)
+  if (!refresh) {
+    cached <- sc_clearance_cache[[host]]
+    if (!is.null(cached)) return(cached)
+  }
+  chrome <- sc_open_browser(url, quiet = quiet, wait = wait, headed = headed,
+                            useragent = useragent, hints = sc_hints_on(quiet))
+  chrome$close()
+  assign(host, chrome$clearance, envir = sc_clearance_cache)
+  chrome$clearance
+}
+
+#' Download a file in a browser
+#'
+#' Opens a Chrome with a throwaway profile on the host, lets any check run,
+#' and downloads `url` in it, with no plain request first. [fetch()] does
+#' this only when it has to.
+#'
+#' @inheritParams fetch
+#' @return `destfile`, invisibly. Errors as [fetch()]'s.
+#' @examples
+#' \dontrun{
+#' download_in_browser("https://example.org/large.zip", "large.zip")
+#' }
+#' @export
+download_in_browser <- function(url, destfile, quiet = FALSE, timeout = 3600,
+                                headed = "auto", useragent = TRUE) {
+  hints <- sc_hints_on(quiet)
+  sc_with_browser(url, quiet = quiet, headed = headed, useragent = useragent,
+                  hints = hints, function(chrome) {
+    sc_escorted_download(chrome, url, destfile, quiet, timeout, hints)
+    invisible(destfile)
+  })
+}
+
+# Open a browser on the host and run `fn(chrome)` in it; the browser is
+# closed afterwards whatever happens. `fn` may close it earlier itself.
+sc_with_browser <- function(url, fn, quiet = FALSE, wait = NULL, what = NULL,
+                            headed = "auto", useragent = TRUE, hints = FALSE) {
+  chrome <- sc_open_browser(url, quiet = quiet, wait = wait, what = what,
+                            headed = headed, useragent = useragent, hints = hints)
+  on.exit(chrome$close(), add = TRUE)
+  invisible(fn(chrome))
+}
+
+# Open a browser on the host's root and wait for the host to answer it.
+# Returns the launched browser with its `clearance` added, or raises
+# `safeconduct_unavailable` / `safeconduct_not_passed`. In "auto" mode a
+# headless attempt that ends on a check or a block is made again in a window.
+# `what` is the probe that brought the browser in, for the message;
+# `useragent` the string the browser is to announce (see
+# `sc_set_useragent()`); `hints` whether tips may be shown (see `sc_hint()`).
+sc_open_browser <- function(url, quiet = FALSE, wait = NULL, what = NULL,
+                            headed = "auto", useragent = TRUE, hints = FALSE) {
+  useragent <- sc_useragent_check(useragent)
+  reason <- sc_browser_unavailable_reason()
+  if (!is.null(reason)) {
+    stop(sc_error("safeconduct_unavailable", paste0(
+      "'", url, "' needs a browser, and no browser can be opened here: ",
+      reason, ".")))
+  }
+  mode <- sc_headed_mode(headed)
+  headed <- identical(mode, "headed")
+  host <- sc_url_host(url)
+  sc_message(quiet,
+    if (isTRUE(what$challenged)) paste0("'", host, "' is asking for a browser check; sending a browser through.")
+    else if (isTRUE(what$blocked)) paste0("'", host, "' turns plain requests away; sending a browser through.")
+    else paste0("Sending a browser through to '", host, "'."),
+    if (headed) sc_window_note()
+    else if (identical(mode, "auto")) "\n  Trying headless Chrome first."
+    else "\n  Using headless Chrome.")
+  chrome <- sc_open_attempt(url, headed, wait, useragent)
+  if (inherits(chrome, "safeconduct_not_passed") && identical(mode, "auto")) {
+    blocked <- identical(chrome$reason, "blocked")
+    sc_message(quiet, "  Headless Chrome did not get through; opening a window.",
+               sc_window_note())
+    chrome <- sc_open_attempt(url, TRUE, wait, useragent)
+    if (!inherits(chrome, "error")) {
+      chrome$fell_back <- TRUE
+      sc_hint(hints, paste0("headed:", host),
+        "a window is what gets through at '", host, "'; ",
+        "headed = TRUE goes straight to one next time.",
+        if (blocked && is.null(useragent)) paste0(
+          "\n       Some hosts block headless Chrome on the word \"Headless\" in ",
+          "its user-agent string alone; useragent = TRUE drops the word."))
+    }
+  }
+  if (inherits(chrome, "error")) stop(chrome)
+  chrome$useragent <- useragent
+  chrome$mode <- mode
+  chrome
+}
+
+sc_window_note <- function() {
+  paste0("\n  Opening a Chrome window; this usually takes a few seconds.",
+         "\n  If it shows a \"Verify you are human\" box, click the box and ",
+         "leave the window in front until it is through.")
+}
+
+# One launch and pass. Returns the browser, or the `safeconduct_not_passed`
+# condition after closing it. A window on a screen can be clicked by whoever
+# is at it, whether or not R is interactive, so its wait is for the person,
+# not the check; headless Chrome has no one to wait for.
+sc_open_attempt <- function(url, headed, wait = NULL, useragent = TRUE) {
+  wait <- wait %||% if (headed) 120 else 30
+  chrome <- tryCatch(sc_launch_chrome(headed), error = function(e) {
+    stop(sc_error("safeconduct_unavailable", paste0(
+      "Could not start Chrome: ", conditionMessage(e))))
+  })
+  chrome$wait <- wait
+  tryCatch({
+    sc_set_useragent(chrome$session, useragent)
+    chrome$clearance <- sc_wait_pass(chrome$session, sc_host_root(url), wait)
+    chrome
+  }, safeconduct_not_passed = function(e) {
+    chrome$close()
+    e
+  })
+}
+
+# Indirection so the flow can be tested without a network.
+sc_probe <- function(url, clearance = NULL) probe(url, clearance)
+
+# Fetch with curl, converting any failure -- unreachable host, HTTP error, an
+# empty result -- into a `safeconduct_download_error`. curl writes to a
+# temporary file and renames it on success, so a failed fetch leaves nothing
+# behind. There is no overall timeout, but a transfer that stalls below a
+# kilobyte a second for two minutes is abandoned.
+sc_curl_download <- function(url, destfile, quiet = FALSE, clearance = NULL) {
+  h <- clearance_handle(clearance, connecttimeout = 60,
+              low_speed_limit = 1024, low_speed_time = 120)
+  err <- NULL
+  ok <- tryCatch({
+    curl::curl_download(url, destfile, quiet = quiet, mode = "wb", handle = h)
+    TRUE
+  }, error = function(e) { err <<- conditionMessage(e); FALSE })
+  ok <- ok && file.exists(destfile) && file.info(destfile)$size > 0
+  if (!ok) {
+    if (file.exists(destfile)) unlink(destfile)
+    stop(sc_error("safeconduct_download_error", paste0(
+      "Could not download '", url, "'",
+      if (!is.null(err)) paste0(": ", err) else ".")))
+  }
+  invisible(destfile)
+}
+
+# Fetch into memory with curl, in the shape `read_page()` returns. Only a
+# failure to get any response is an error; an HTTP error status is returned.
+sc_curl_fetch <- function(url, clearance = NULL) {
+  res <- tryCatch(
+    curl::curl_fetch_memory(url, clearance_handle(clearance, connecttimeout = 60)),
+    error = function(e) {
+      stop(sc_error("safeconduct_download_error", paste0(
+        "Could not read '", url, "': ", conditionMessage(e))))
+    })
+  h <- sc_parse_headers(rawToChar(res$headers))
+  list(url = res$url, status_code = as.integer(res$status_code),
+       type = tolower(h[["content-type"]] %||% NA_character_),
+       headers = h, content = res$content)
+}
