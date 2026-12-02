@@ -47,6 +47,45 @@ sc_clearance_cache <- new.env(parent = emptyenv())
 #' `options(safeconduct.browser = FALSE)` never opens a browser; the window's
 #' size and the other options are described in [safeconduct-package].
 #'
+#' @section Errors:
+#' Every error raised here is of class `safeconduct_error`, and one of the
+#' classes below. They are a stable interface: a calling package can catch
+#' them to fall back, to a manual download or a message of its own, without
+#' matching the message text, which may change.
+#'
+#' * `safeconduct_unavailable`: no browser can be opened here. No Chrome or
+#'   Chromium was found, `options(safeconduct.browser = FALSE)` is set,
+#'   Chrome would not start, or a [browser_session()] passed in has been
+#'   closed. [browser_available()] says beforehand whether a browser can be
+#'   opened, and [browser_advice()] gives a line to show the person when it
+#'   cannot.
+#' * `safeconduct_not_passed`: a browser was opened but did not get
+#'   through. Its `reason` field is `"timeout"` when the check was not passed
+#'   in time and `"blocked"` when the server blocks the browser too.
+#' * `safeconduct_download_error`: the browser got through, but the transfer
+#'   or the read failed.
+#'
+#' For example:
+#'
+#' ```r
+#' tryCatch(
+#'   fetch(url, destfile),
+#'   safeconduct_unavailable = function(e) message(browser_advice()),
+#'   safeconduct_not_passed = function(e) message("Download it by hand from ", url))
+#' ```
+#'
+#' @section When a host tightens its check:
+#' A host behind Cloudflare judges the address a request comes from, not
+#' only the browser: every request from the same address counts, the
+#' browser's and the caller's own alike. After a burst of requests -- some
+#' forty ranged requests in parallel to one host, in one case -- the host
+#' may tighten its check for the address, so that a headless browser which
+#' got through a minute ago times out, or a window wants a click it did not
+#' need before. Keep plain requests to such a host to one or two at a time,
+#' make several reads through one [browser_session()] rather than a browser
+#' each, and when a check is not passed, try again in a while, or with
+#' `headed = TRUE` so that a person can click it.
+#'
 #' @section Tips:
 #' At the console, once a host has been found to need a window or the browser
 #' for the transfer, a tip says how to skip the finding out next time:
@@ -72,11 +111,7 @@ sc_clearance_cache <- new.env(parent = emptyenv())
 #' @param session A [browser_session()]. The file is then downloaded in that
 #'   browser without probing, with the session's `headed` and `useragent`,
 #'   and the browser stays open; one that has gone away is reopened first.
-#' @return `destfile`, invisibly. Errors are classed under
-#'   `safeconduct_error`: `safeconduct_unavailable` when no browser can be
-#'   opened here, `safeconduct_not_passed` when the check was not passed in
-#'   time or the server blocks the browser too, with a `reason` field, and
-#'   `safeconduct_download_error` when the transfer failed.
+#' @return `destfile`, invisibly. For the errors raised, see "Errors" below.
 #' @examples
 #' \dontrun{
 #' url <- paste0("https://www12.statcan.gc.ca/census-recensement/2021/",
@@ -188,7 +223,10 @@ sc_escorted_download <- function(chrome, url, destfile, quiet = FALSE,
 #' @return A list: `url` (after redirects), `status_code`, `type` (the
 #'   `content-type`, lower case), `headers` (a named list) and `content`
 #'   (raw). An HTTP error status is returned, not raised. Parse it with
-#'   [page_text()], [page_json()] or [page_html()]. Errors as [fetch()]'s.
+#'   [page_text()], [page_json()] or [page_html()]. For the errors raised,
+#'   see "Errors" below.
+#' @inheritSection fetch Errors
+#' @inheritSection fetch When a host tightens its check
 #' @examples
 #' \dontrun{
 #' r <- read_page("https://results.vancouver.ca/data/arearesults.json")
@@ -210,7 +248,8 @@ read_page <- function(url, session = NULL, quiet = FALSE, timeout = 120,
   }
 
   sc_with_browser(url, quiet = quiet, what = p, headed = headed,
-                  useragent = useragent, hints = hints, function(chrome) {
+                  useragent = useragent, hints = hints, anchor = TRUE,
+                  function(chrome) {
     if (!sc_needs_browser(sc_probe(url, chrome$clearance))) {
       sc_message(quiet, "  Passed; reading with curl under the browser's clearance.")
       assign(host, chrome$clearance, envir = sc_clearance_cache)
@@ -239,7 +278,10 @@ read_page <- function(url, session = NULL, quiet = FALSE, timeout = 120,
 #' @param wait Seconds to wait for the check to pass: by default two minutes
 #'   with a window, so that a person can click, and thirty seconds headless.
 #' @return A `safeconduct_clearance`: a list with `host`, `useragent`,
-#'   `cookie` (one `Cookie:` header value) and `time`. Errors as [fetch()]'s.
+#'   `cookie` (one `Cookie:` header value) and `time`. For the errors
+#'   raised, see "Errors" below.
+#' @inheritSection fetch Errors
+#' @inheritSection fetch When a host tightens its check
 #' @examples
 #' \dontrun{
 #' cl <- clearance("https://www12.statcan.gc.ca/")
@@ -267,7 +309,9 @@ clearance <- function(url, refresh = FALSE, quiet = FALSE, wait = NULL,
 #' this only when it has to.
 #'
 #' @inheritParams fetch
-#' @return `destfile`, invisibly. Errors as [fetch()]'s.
+#' @return `destfile`, invisibly. For the errors raised, see "Errors" below.
+#' @inheritSection fetch Errors
+#' @inheritSection fetch When a host tightens its check
 #' @examples
 #' \dontrun{
 #' download_in_browser("https://example.org/large.zip", "large.zip")
@@ -286,9 +330,11 @@ download_in_browser <- function(url, destfile, quiet = FALSE, timeout = 3600,
 # Open a browser on the host and run `fn(chrome)` in it; the browser is
 # closed afterwards whatever happens. `fn` may close it earlier itself.
 sc_with_browser <- function(url, fn, quiet = FALSE, wait = NULL, what = NULL,
-                            headed = "auto", useragent = TRUE, hints = FALSE) {
+                            headed = "auto", useragent = TRUE, hints = FALSE,
+                            anchor = FALSE) {
   chrome <- sc_open_browser(url, quiet = quiet, wait = wait, what = what,
-                            headed = headed, useragent = useragent, hints = hints)
+                            headed = headed, useragent = useragent, hints = hints,
+                            anchor = anchor)
   on.exit(chrome$close(), add = TRUE)
   invisible(fn(chrome))
 }
@@ -299,15 +345,16 @@ sc_with_browser <- function(url, fn, quiet = FALSE, wait = NULL, what = NULL,
 # headless attempt that ends on a check or a block is made again in a window.
 # `what` is the probe that brought the browser in, for the message;
 # `useragent` the string the browser is to announce (see
-# `sc_set_useragent()`); `hints` whether tips may be shown (see `sc_hint()`).
+# `sc_set_useragent()`); `hints` whether tips may be shown (see `sc_hint()`);
+# `anchor` whether the browser is to end on the origin of `url` itself, for
+# a read made from the page (see `sc_anchor()`).
 sc_open_browser <- function(url, quiet = FALSE, wait = NULL, what = NULL,
-                            headed = "auto", useragent = TRUE, hints = FALSE) {
+                            headed = "auto", useragent = TRUE, hints = FALSE,
+                            anchor = FALSE) {
   useragent <- sc_useragent_check(useragent)
   reason <- sc_browser_unavailable_reason()
   if (!is.null(reason)) {
-    stop(sc_error("safeconduct_unavailable", paste0(
-      "'", url, "' needs a browser, and no browser can be opened here: ",
-      reason, ".")))
+    stop(sc_error("safeconduct_unavailable", sc_browser_advice(reason, url)))
   }
   mode <- sc_headed_mode(headed)
   headed <- identical(mode, "headed")
@@ -319,12 +366,12 @@ sc_open_browser <- function(url, quiet = FALSE, wait = NULL, what = NULL,
     if (headed) sc_window_note()
     else if (identical(mode, "auto")) "\n  Trying headless Chrome first."
     else "\n  Using headless Chrome.")
-  chrome <- sc_open_attempt(url, headed, wait, useragent)
+  chrome <- sc_open_attempt(url, headed, wait, useragent, anchor)
   if (inherits(chrome, "safeconduct_not_passed") && identical(mode, "auto")) {
     blocked <- identical(chrome$reason, "blocked")
     sc_message(quiet, "  Headless Chrome did not get through; opening a window.",
                sc_window_note())
-    chrome <- sc_open_attempt(url, TRUE, wait, useragent)
+    chrome <- sc_open_attempt(url, TRUE, wait, useragent, anchor)
     if (!inherits(chrome, "error")) {
       chrome$fell_back <- TRUE
       sc_hint(hints, paste0("headed:", host),
@@ -350,8 +397,12 @@ sc_window_note <- function() {
 # One launch and pass. Returns the browser, or the `safeconduct_not_passed`
 # condition after closing it. A window on a screen can be clicked by whoever
 # is at it, whether or not R is interactive, so its wait is for the person,
-# not the check; headless Chrome has no one to wait for.
-sc_open_attempt <- function(url, headed, wait = NULL, useragent = TRUE) {
+# not the check; headless Chrome has no one to wait for. A block page met
+# while bringing the tab onto the URL's own origin (`anchor`, see
+# `sc_anchor()`) ends the attempt the same way, so that "auto" can open a
+# window for it too.
+sc_open_attempt <- function(url, headed, wait = NULL, useragent = TRUE,
+                            anchor = FALSE) {
   wait <- wait %||% if (headed) 120 else 30
   chrome <- tryCatch(sc_launch_chrome(headed), error = function(e) {
     stop(sc_error("safeconduct_unavailable", paste0(
@@ -361,10 +412,23 @@ sc_open_attempt <- function(url, headed, wait = NULL, useragent = TRUE) {
   tryCatch({
     sc_set_useragent(chrome$session, useragent)
     chrome$clearance <- sc_wait_pass(chrome$session, sc_host_root(url), wait)
+    if (anchor)
+      chrome$clearance <- sc_anchor(chrome$session, url) %||% chrome$clearance
     chrome
   }, safeconduct_not_passed = function(e) {
     chrome$close()
     e
+  }, error = function(e) {
+    # Any other failure, or an interrupt while a window waits for a click,
+    # would otherwise leave Chrome running: the caller's `on.exit()` that
+    # closes it is only set once this returns the browser. A window left on
+    # screen stays there until the process handle happens to be collected.
+    chrome$close()
+    stop(e)
+  }, interrupt = function(e) {
+    chrome$close()
+    signalCondition(e)
+    invokeRestart("abort")
   })
 }
 

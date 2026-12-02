@@ -24,6 +24,21 @@ test_that("the browser can be switched off by option", {
   expect_match(attr(ok, "reason"), "safeconduct.browser")
 })
 
+test_that("browser_advice says what is missing and how to put it right", {
+  local_mocked_bindings(sc_browser_unavailable_reason = function() NULL)
+  expect_null(browser_advice())
+  withr::local_options(safeconduct.browser = FALSE)
+  local_mocked_bindings(sc_browser_unavailable_reason = function()
+    "the `safeconduct.browser` option is FALSE")
+  expect_match(browser_advice(), "options\\(safeconduct.browser = FALSE\\)")
+  local_mocked_bindings(sc_browser_unavailable_reason = function()
+    "no Chrome or Chromium was found")
+  advice <- browser_advice("https://www12.statcan.gc.ca/a/b.zip")
+  expect_match(advice, "^'www12.statcan.gc.ca' needs a browser")
+  expect_match(advice, "Install Google Chrome")
+  expect_match(advice, "CHROMOTE_CHROME")
+})
+
 test_that("the window has a default size, or takes the option", {
   expect_identical(sc_window_args(), "--window-size=1000,800")
   withr::local_options(safeconduct.window = c(1280, 1024))
@@ -343,6 +358,22 @@ test_that("a resource is read in the browser", {
   s <- fake_session(read = NULL)
   expect_error(sc_browser_read(s, "https://example.org/feed.json", timeout = 7),
                "no answer within 7 seconds", class = "safeconduct_download_error")
+})
+
+test_that("a body too large to carry is spilled through a download", {
+  s <- fake_session(read = read_spilled(size = 40L * 1024L * 1024L),
+                    events = list(dl_event("completed", "g1")),
+                    payload = "a-large-body")
+  r <- sc_browser_read(s, "https://example.org/feed.json")
+  expect_identical(r$status_code, 200L)
+  expect_match(rawToChar(r$content), "a-large-body")
+  expect_true("setDownloadBehavior" %in% s$calls)
+})
+
+test_that("a spilled body that never arrives fails within the timeout", {
+  s <- fake_session(read = read_spilled(size = 40L * 1024L * 1024L))
+  expect_error(sc_browser_read(s, "https://example.org/feed.json", timeout = 0.3),
+               "did not arrive", class = "safeconduct_download_error")
 })
 
 test_that("a read in a browser that has gone away says so", {

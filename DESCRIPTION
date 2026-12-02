@@ -2,7 +2,7 @@ Package: safeconduct
 Type: Package
 Title: Fetch Files Through a Real Browser When a Plain Request is
         Refused
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: 
     person("Jens", "von Bergmann", email = "jens@mountainmath.ca",
            role = c("aut", "cre"))
@@ -27,10 +27,10 @@ URL: https://mountainmath.github.io/safeconduct/,
         https://github.com/mountainMath/safeconduct
 BugReports: https://github.com/mountainMath/safeconduct/issues
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
 NeedsCompilation: no
-Packaged: 2026-11-02 04:23:37 UTC; jens
+Packaged: 2026-12-02 18:02:47 UTC; jens
 Author: Jens von Bergmann [aut, cre]
 Maintainer: Jens von Bergmann <jens@mountainmath.ca>
 Repository: CRAN
-Date/Publication: 2026-11-20 11:50:02 UTC
+Date/Publication: 2026-12-02 19:00:02 UTC

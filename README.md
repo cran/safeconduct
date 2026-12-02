@@ -1,5 +1,10 @@
 # safeconduct <img src="man/figures/logo.png" align="right" height="138" alt="safeconduct hex sticker" />
 
+<!-- badges: start -->
+[![CRAN status](https://www.r-pkg.org/badges/version/safeconduct)](https://CRAN.R-project.org/package=safeconduct)
+[![R-CMD-check](https://github.com/mountainMath/safeconduct/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/mountainMath/safeconduct/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
 Fetch files and pages through a real browser when a plain request is refused.
 
 Some servers refuse any request that does not come from a web browser.
@@ -86,8 +91,19 @@ session.
 Errors are classed under `safeconduct_error`: `safeconduct_unavailable` when
 no browser can be opened here, `safeconduct_not_passed` when the check was
 not passed in time or the server blocks the browser too, and
-`safeconduct_download_error` when the transfer failed. A calling package can
-catch these and turn them into instructions to download by hand.
+`safeconduct_download_error` when the transfer failed. The classes are a
+stable interface, described under "Errors" in `?fetch`: a calling package can
+catch them and turn them into instructions to download by hand, without
+matching message text. `probe(url)` is the one-request way to find out
+whether a host needs a browser at all before opening one: a browser is
+needed when its `challenged` or `blocked` is `TRUE`. `browser_available()`
+says whether one can be opened here, and `browser_advice()` gives the line
+to show the person when it cannot.
+
+A host behind Cloudflare judges the address requests come from, so a burst
+of plain requests from a calling package can tighten the check the browser
+then meets. Keep requests to such a host to one or two at a time; see "When
+a host tightens its check" in `?fetch`.
 
 `clearance(url)` returns the browser's user-agent string and cookies for a
 host, and `clearance_handle(clearance)` puts them on a `curl` handle, for
@@ -99,6 +115,14 @@ Console tips are not shown for calls made from another package, and need no
 configuration to silence; they are messages of class `safeconduct_hint`.
 
 ## Installation
+
+From CRAN:
+
+```r
+install.packages("safeconduct")
+```
+
+The development version, from GitHub:
 
 ```r
 # install.packages("pak")

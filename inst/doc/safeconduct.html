@@ -380,15 +380,17 @@ behalf.</p>
 </div>
 <div id="setup" class="section level2">
 <h2>Setup</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;mountainMath/safeconduct&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;safeconduct&quot;</span>)</span></code></pre></div>
+<p>The development version is on GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;mountainMath/safeconduct&quot;</span>)</span></code></pre></div>
 <p>A Chrome or Chromium has to be installed;
 <code>chromote::find_chrome()</code> finds it, and the
 <code>CHROMOTE_CHROME</code> environment variable points at one
 somewhere unusual. <code>browser_available()</code> says whether a
 browser can be opened here, and why not if not.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">browser_available</span>()</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">browser_available</span>()</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 </div>
 <div id="a-browser-check-a-statistics-canada-correspondence-file" class="section level2">
 <h2>A browser check: a Statistics Canada correspondence file</h2>
@@ -401,47 +403,47 @@ a Docker container, should the check insist on a click.</p>
 dissemination areas, which establishes the correspondence between 2016
 and 2021 dissemination areas. It is a 3.6 MB zip on
 www12.statcan.gc.ca.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="st">&quot;https://www12.statcan.gc.ca/census-recensement/2021/geo/aip-pia/correspondence-correspondance/files-fichiers/2021_92-156-X_DA_AD.zip&quot;</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>da_ad_zip <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;da_ad.zip&quot;</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">download.file</span>(url, da_ad_zip, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; Warning in download.file(url, da_ad_zip, mode = &quot;wb&quot;): downloaded length 0 !=</span></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; reported length 21961</span></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; Warning in download.file(url, da_ad_zip, mode = &quot;wb&quot;): cannot open URL</span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; &#39;https://www12.statcan.gc.ca/census-recensement/2021/geo/aip-pia/correspondence-correspondance/files-fichiers/2021_92-156-X_DA_AD.zip&#39;:</span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; HTTP status was &#39;403 Forbidden&#39;</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; Error in `download.file()`:</span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; ! cannot open URL &#39;https://www12.statcan.gc.ca/census-recensement/2021/geo/aip-pia/correspondence-correspondance/files-fichiers/2021_92-156-X_DA_AD.zip&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="st">&quot;https://www12.statcan.gc.ca/census-recensement/2021/geo/aip-pia/correspondence-correspondance/files-fichiers/2021_92-156-X_DA_AD.zip&quot;</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>da_ad_zip <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;da_ad.zip&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">download.file</span>(url, da_ad_zip, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; Warning in download.file(url, da_ad_zip, mode = &quot;wb&quot;): downloaded length 0 !=</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; reported length 21961</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; Warning in download.file(url, da_ad_zip, mode = &quot;wb&quot;): cannot open URL</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; &#39;https://www12.statcan.gc.ca/census-recensement/2021/geo/aip-pia/correspondence-correspondance/files-fichiers/2021_92-156-X_DA_AD.zip&#39;:</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; HTTP status was &#39;403 Forbidden&#39;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; Error in `download.file()`:</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; ! cannot open URL &#39;https://www12.statcan.gc.ca/census-recensement/2021/geo/aip-pia/correspondence-correspondance/files-fichiers/2021_92-156-X_DA_AD.zip&#39;</span></span></code></pre></div>
 <p>Nothing was written. The reported length is that of the check page,
 not of the zip. <code>curl</code> says the status outright:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>curl<span class="sc">::</span><span class="fu">curl_download</span>(url, da_ad_zip)</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; Error in `curl::curl_download()`:</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; ! HTTP response code said error [www12.statcan.gc.ca]:</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; The requested URL returned error: 403</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>curl<span class="sc">::</span><span class="fu">curl_download</span>(url, da_ad_zip)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; Error in `curl::curl_download()`:</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; ! HTTP response code said error [www12.statcan.gc.ca]:</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; The requested URL returned error: 403</span></span></code></pre></div>
 <p>If we are interested in why the download failed, <code>probe()</code>
 makes the same plain request and reports on the type of refusal:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> safeconduct<span class="sc">::</span><span class="fu">probe</span>(url)</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">str</span>(p[<span class="fu">c</span>(<span class="st">&quot;status&quot;</span>, <span class="st">&quot;challenged&quot;</span>, <span class="st">&quot;blocked&quot;</span>, <span class="st">&quot;type&quot;</span>)])</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; List of 4</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;  $ status    : int 403</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;  $ challenged: logi TRUE</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;  $ blocked   : logi FALSE</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;  $ type      : chr &quot;text/html; charset=utf-8&quot;</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>p<span class="sc">$</span>headers[[<span class="st">&quot;cf-mitigated&quot;</span>]]</span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;challenge&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> safeconduct<span class="sc">::</span><span class="fu">probe</span>(url)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">str</span>(p[<span class="fu">c</span>(<span class="st">&quot;status&quot;</span>, <span class="st">&quot;challenged&quot;</span>, <span class="st">&quot;blocked&quot;</span>, <span class="st">&quot;type&quot;</span>)])</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; List of 4</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;  $ status    : int 403</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;  $ challenged: logi TRUE</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;  $ blocked   : logi FALSE</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;  $ type      : chr &quot;text/html; charset=utf-8&quot;</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>p<span class="sc">$</span>headers[[<span class="st">&quot;cf-mitigated&quot;</span>]]</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;challenge&quot;</span></span></code></pre></div>
 <p>The <code>fetch()</code> function is the universal access point for
 <strong>safeconduct</strong>: it navigates a wide variety of
 traffic-blocking environments.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">fetch</span>(url, da_ad_zip)</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; &#39;www12.statcan.gc.ca&#39; is asking for a browser check; sending a browser through.</span></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;   Trying headless Chrome first.</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;   Passed, but the clearance does not transfer to curl; downloading under escort, in the browser.</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;   The server is asking for a browser check at the file&#39;s URL first; headless Chrome passes it without a click, but it may take two minutes.</span></span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;   If it has not passed by then, a window is opened.</span></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;   Tip: rather than wait, headed = TRUE opens a window at once, where the check shows its box to click.</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;   Tip: for more from &#39;www12.statcan.gc.ca&#39;, keep one browser open instead of one per call:</span></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;        s &lt;- browser_session(&quot;https://www12.statcan.gc.ca/&quot;)</span></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;        fetch(url, destfile, session = s)</span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt;        close(s)</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">fetch</span>(url, da_ad_zip)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; &#39;www12.statcan.gc.ca&#39; is asking for a browser check; sending a browser through.</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;   Trying headless Chrome first.</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;   Passed, but the clearance does not transfer to curl; downloading under escort, in the browser.</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;   The server is asking for a browser check at the file&#39;s URL first; headless Chrome passes it without a click, but it may take two minutes.</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   If it has not passed by then, a window is opened.</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;   Tip: rather than wait, headed = TRUE opens a window at once, where the check shows its box to click.</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt;   Tip: for more from &#39;www12.statcan.gc.ca&#39;, keep one browser open instead of one per call:</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;        s &lt;- browser_session(&quot;https://www12.statcan.gc.ca/&quot;)</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt;        fetch(url, destfile, session = s)</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;        close(s)</span></span></code></pre></div>
 <p>Each line is a step. Headless Chrome was opened on the host and
 passed the check at the site’s root within a few seconds. The cookies it
 was given were tried on a plain request for the file, which was refused
@@ -458,73 +460,73 @@ the box is clicked: <code>fetch(url, da_ad_zip, headed = TRUE)</code>
 took ten seconds in all when this was captured, click included. Which to
 prefer depends on whether someone is at the screen. The second tip is
 taken up below, under what to expect at the console.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">unzip</span>(da_ad_zip, <span class="at">list =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt;                                          Name   Length                Date</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; 1 2021_92-156-X_DA_AD/2021_92-156-X_DA_AD.csv 44914832 2021-08-12 16:18:00</span></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>da_ad <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">unz</span>(da_ad_zip, <span class="st">&quot;2021_92-156-X_DA_AD/2021_92-156-X_DA_AD.csv&quot;</span>))</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">dim</span>(da_ad)</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; [1] 499052      7</span></span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="fu">names</span>(da_ad)</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;DAUID2021_ADIDU2021&quot;     &quot;DAUID2016_ADIDU2016&quot;    </span></span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; [3] &quot;DBUID2021_IDIDU2021&quot;     &quot;DARELFLAG_ADINDREL&quot;     </span></span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; [5] &quot;DADGUID2021_ADIDUGD2021&quot; &quot;DADGUID2016_ADIDUGD2016&quot;</span></span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; [7] &quot;DBDGUID2021_IDIDUGD2021&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">unzip</span>(da_ad_zip, <span class="at">list =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt;                                          Name   Length                Date</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; 1 2021_92-156-X_DA_AD/2021_92-156-X_DA_AD.csv 44914832 2021-08-12 16:18:00</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>da_ad <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">unz</span>(da_ad_zip, <span class="st">&quot;2021_92-156-X_DA_AD/2021_92-156-X_DA_AD.csv&quot;</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">dim</span>(da_ad)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; [1] 499052      7</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">names</span>(da_ad)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;DAUID2021_ADIDU2021&quot;     &quot;DAUID2016_ADIDU2016&quot;    </span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; [3] &quot;DBUID2021_IDIDU2021&quot;     &quot;DARELFLAG_ADINDREL&quot;     </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; [5] &quot;DADGUID2021_ADIDUGD2021&quot; &quot;DADGUID2016_ADIDUGD2016&quot;</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; [7] &quot;DBDGUID2021_IDIDUGD2021&quot;</span></span></code></pre></div>
 </div>
 <div id="a-block-vancouver-election-results-from-the-open-data-portal" class="section level2">
 <h2>A block: Vancouver election results from the open data portal</h2>
 <p>The City of Vancouver’s open data portal lists its election results,
 but the files themselves are on another host. The portal’s API gives the
 link:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>api <span class="ot">&lt;-</span> <span class="st">&quot;https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/municipal-election-results/records?limit=20&quot;</span></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>elections <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(api)<span class="sc">$</span>results</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>url <span class="ot">&lt;-</span> elections<span class="sc">$</span>link_to_csv[elections<span class="sc">$</span>election <span class="sc">==</span> <span class="st">&quot;2026 Municipal Election&quot;</span>]</span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>url</span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;https://webtransfer.vancouver.ca/OpenData/csv/2026MunicipalElectionResults.zip&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>api <span class="ot">&lt;-</span> <span class="st">&quot;https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/municipal-election-results/records?limit=20&quot;</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>elections <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(api)<span class="sc">$</span>results</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>url <span class="ot">&lt;-</span> elections<span class="sc">$</span>link_to_csv[elections<span class="sc">$</span>election <span class="sc">==</span> <span class="st">&quot;2026 Municipal Election&quot;</span>]</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>url</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;https://webtransfer.vancouver.ca/OpenData/csv/2026MunicipalElectionResults.zip&quot;</span></span></code></pre></div>
 <p>(<code>VancouvR::get_cov_data(&quot;municipal-election-results&quot;)</code>
 returns the same table.) The portal answers a plain request; the file’s
 host does not:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>results_zip <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;results.zip&quot;</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">download.file</span>(url, results_zip, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; Warning in download.file(url, results_zip, mode = &quot;wb&quot;): cannot open URL</span></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; &#39;https://webtransfer.vancouver.ca/OpenData/csv/2026MunicipalElectionResults.zip&#39;:</span></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; HTTP status was &#39;403 Forbidden&#39;</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; Error in `download.file()`:</span></span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; ! cannot open URL &#39;https://webtransfer.vancouver.ca/OpenData/csv/2026MunicipalElectionResults.zip&#39;</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> safeconduct<span class="sc">::</span><span class="fu">probe</span>(url)</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">str</span>(p[<span class="fu">c</span>(<span class="st">&quot;status&quot;</span>, <span class="st">&quot;challenged&quot;</span>, <span class="st">&quot;blocked&quot;</span>, <span class="st">&quot;type&quot;</span>)])</span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; List of 4</span></span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;  $ status    : int 403</span></span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt;  $ challenged: logi FALSE</span></span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;  $ blocked   : logi TRUE</span></span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt;  $ type      : chr &quot;text/html; charset=utf-8&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>results_zip <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;results.zip&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">download.file</span>(url, results_zip, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; Warning in download.file(url, results_zip, mode = &quot;wb&quot;): cannot open URL</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; &#39;https://webtransfer.vancouver.ca/OpenData/csv/2026MunicipalElectionResults.zip&#39;:</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; HTTP status was &#39;403 Forbidden&#39;</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; Error in `download.file()`:</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; ! cannot open URL &#39;https://webtransfer.vancouver.ca/OpenData/csv/2026MunicipalElectionResults.zip&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> safeconduct<span class="sc">::</span><span class="fu">probe</span>(url)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">str</span>(p[<span class="fu">c</span>(<span class="st">&quot;status&quot;</span>, <span class="st">&quot;challenged&quot;</span>, <span class="st">&quot;blocked&quot;</span>, <span class="st">&quot;type&quot;</span>)])</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; List of 4</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;  $ status    : int 403</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt;  $ challenged: logi FALSE</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;  $ blocked   : logi TRUE</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;  $ type      : chr &quot;text/html; charset=utf-8&quot;</span></span></code></pre></div>
 <p>This time there is no <code>cf-mitigated</code> header and no script.
 The page is titled “Attention Required! | Cloudflare” and says “Sorry,
 you have been blocked”: a rule on this host refuses the client, and
 <code>curl</code> is refused whatever it sends. A browser is not covered
 by the rule, and it goes through at once:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">fetch</span>(url, results_zip)</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt; &#39;webtransfer.vancouver.ca&#39; turns plain requests away; sending a browser through.</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt;   Trying headless Chrome first.</span></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;   Passed, but the clearance does not transfer to curl; downloading under escort, in the browser.</span></span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt;   Tip: for more from &#39;webtransfer.vancouver.ca&#39;, keep one browser open instead of one per call:</span></span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;        s &lt;- browser_session(&quot;https://webtransfer.vancouver.ca/&quot;)</span></span>
-<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;        fetch(url, destfile, session = s)</span></span>
-<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt;        close(s)</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">fetch</span>(url, results_zip)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&gt; &#39;webtransfer.vancouver.ca&#39; turns plain requests away; sending a browser through.</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;   Trying headless Chrome first.</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;   Passed, but the clearance does not transfer to curl; downloading under escort, in the browser.</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;   Tip: for more from &#39;webtransfer.vancouver.ca&#39;, keep one browser open instead of one per call:</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt;        s &lt;- browser_session(&quot;https://webtransfer.vancouver.ca/&quot;)</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;        fetch(url, destfile, session = s)</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt;        close(s)</span></span></code></pre></div>
 <p>That took three seconds. There was no check to wait for; the browser
 was simply served. The cookies it was given do not make
 <code>curl</code> acceptable to the rule either, so the download runs in
 the browser as before.</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">unzip</span>(results_zip, <span class="at">list =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&gt;                                                       Name Length</span></span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; 1      2026MunicipalElectionsResult_Election2026Totals.csv   6778</span></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; 2                2026MunicipalElectionsResult_Overview.csv    778</span></span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; 3       2026MunicipalElectionsResult_ResultsCouncillor.csv  50269</span></span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 4            2026MunicipalElectionsResult_ResultsMayor.csv  14059</span></span>
-<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; 5 2026MunicipalElectionsResult_ResultsParkCommissioner.csv  42316</span></span>
-<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; 6               2026MunicipalElectionsResult_ResultsQ1.csv  10776</span></span>
-<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; 7               2026MunicipalElectionsResult_ResultsQ2.csv  10490</span></span>
-<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; 8               2026MunicipalElectionsResult_ResultsQ3.csv  10495</span></span>
-<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; 9    2026MunicipalElectionsResult_ResultsSchoolTrustee.csv  33772</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">unzip</span>(results_zip, <span class="at">list =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt;                                                       Name Length</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 1      2026MunicipalElectionsResult_Election2026Totals.csv   6778</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 2                2026MunicipalElectionsResult_Overview.csv    778</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 3       2026MunicipalElectionsResult_ResultsCouncillor.csv  50269</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 4            2026MunicipalElectionsResult_ResultsMayor.csv  14059</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; 5 2026MunicipalElectionsResult_ResultsParkCommissioner.csv  42316</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 6               2026MunicipalElectionsResult_ResultsQ1.csv  10776</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; 7               2026MunicipalElectionsResult_ResultsQ2.csv  10490</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 8               2026MunicipalElectionsResult_ResultsQ3.csv  10495</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; 9    2026MunicipalElectionsResult_ResultsSchoolTrustee.csv  33772</span></span></code></pre></div>
 <p>The same rule covers headless Chrome under its own name, which
 announces itself as <code>HeadlessChrome</code> in its user-agent
 string: the hosts in this example refuse it on that word alone and serve
@@ -555,14 +557,14 @@ the R session and later files from the same host need no browser.
 Neither host above accepts that, so each <code>fetch()</code> there
 opens a browser. For several files or reads from one host, open a
 browser once and pass it along:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>s <span class="ot">&lt;-</span> safeconduct<span class="sc">::</span><span class="fu">browser_session</span>(<span class="st">&quot;https://webtransfer.vancouver.ca/&quot;</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; Sending a browser through to &#39;webtransfer.vancouver.ca&#39;.</span></span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt;   Trying headless Chrome first.</span></span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">fetch</span>(elections<span class="sc">$</span>link_to_csv[elections<span class="sc">$</span>election <span class="sc">==</span> <span class="st">&quot;2022 Municipal Election&quot;</span>],</span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>                   <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;results_2022.zip&quot;</span>), <span class="at">session =</span> s)</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">fetch</span>(elections<span class="sc">$</span>link_to_csv[elections<span class="sc">$</span>election <span class="sc">==</span> <span class="st">&quot;2018 Municipal Election&quot;</span>],</span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>                   <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;results_2018.zip&quot;</span>), <span class="at">session =</span> s)</span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="fu">close</span>(s)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>s <span class="ot">&lt;-</span> safeconduct<span class="sc">::</span><span class="fu">browser_session</span>(<span class="st">&quot;https://webtransfer.vancouver.ca/&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; Sending a browser through to &#39;webtransfer.vancouver.ca&#39;.</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt;   Trying headless Chrome first.</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">fetch</span>(elections<span class="sc">$</span>link_to_csv[elections<span class="sc">$</span>election <span class="sc">==</span> <span class="st">&quot;2022 Municipal Election&quot;</span>],</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>                   <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;results_2022.zip&quot;</span>), <span class="at">session =</span> s)</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>safeconduct<span class="sc">::</span><span class="fu">fetch</span>(elections<span class="sc">$</span>link_to_csv[elections<span class="sc">$</span>election <span class="sc">==</span> <span class="st">&quot;2018 Municipal Election&quot;</span>],</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>                   <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;results_2018.zip&quot;</span>), <span class="at">session =</span> s)</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="fu">close</span>(s)</span></code></pre></div>
 <p>A session’s browser is reopened if it goes away, say because its
 window was closed. <code>read_page(url)</code> is <code>fetch()</code>
 for a page or a feed: the response comes back in memory, in the shape
